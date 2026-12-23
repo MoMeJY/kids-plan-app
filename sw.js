@@ -1,5 +1,5 @@
 /* 가족 시간표 Service Worker — 오프라인/PWA 지원 */
-const CACHE = 'family-timetable-v1';
+const CACHE = 'family-timetable-v2';
 const PRECACHE = [
   './',
   './index.html',
