@@ -123,17 +123,17 @@ const pad=n=>String(n).padStart(2,'0'),hm=m=>Math.floor(m/60)+':'+pad(m%60),tv=m
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const HOL={};
 '2026-01-01,신정;2026-02-16,설날 연휴;2026-02-17,설날;2026-02-18,설날 연휴;2026-03-01,삼일절;2026-03-02,대체공휴일;2026-05-05,어린이날;2026-05-24,부처님오신날;2026-05-25,대체공휴일;2026-06-03,지방선거일;2026-06-06,현충일;2026-08-15,광복절;2026-08-17,대체공휴일;2026-09-24,추석 연휴;2026-09-25,추석;2026-09-26,추석 연휴;2026-09-28,대체공휴일;2026-10-03,개천절;2026-10-05,대체공휴일;2026-10-09,한글날;2026-12-25,성탄절;2027-01-01,신정;2027-02-06,설날 연휴;2027-02-07,설날;2027-02-08,설날 연휴;2027-02-09,대체공휴일;2027-03-01,삼일절;2027-05-05,어린이날;2027-05-13,부처님오신날;2027-06-06,현충일;2027-08-15,광복절;2027-08-16,대체공휴일;2027-09-14,추석 연휴;2027-09-15,추석;2027-09-16,추석 연휴;2027-10-03,개천절;2027-10-04,대체공휴일;2027-10-09,한글날;2027-10-11,대체공휴일;2027-12-25,성탄절;2027-12-27,대체공휴일'.split(';').forEach(x=>{const[d,n]=x.split(',');HOL[d]=n});
-function load(){try{const d=JSON.parse(localStorage.getItem('kidsPlanShare1'));if(d&&d.kids)return d}catch(e){}return{kids:[{n:'자녀1',c:PAL[0]},{n:'자녀2',c:PAL[1]}],s:8,e:22,days:[0,1,2,3,4,5,6],md:['sem','sem'],ev:[],me:[],ac:[],ah:'dash'}}
+function load(){try{const d=JSON.parse(localStorage.getItem('uriaiTime1'));if(d&&d.kids)return d}catch(e){}return{kids:[{n:'자녀1',c:PAL[0]},{n:'자녀2',c:PAL[1]}],s:8,e:22,days:[0,1,2,3,4,5,6],md:['sem','sem'],ev:[],me:[],ac:[],ah:'dash'}}
 let S=load(),tab='w',fk='all',mp='all',F=null,W='p',now=new Date(),M={y:now.getFullYear(),m:now.getMonth()};
 /* ===== 가족 공유(동기화) =====
  개발자가 Firebase 프로젝트 값을 아래 두 곳에 입력합니다. (계획서 3장 참고)
  Firestore 보안 규칙: families/{id} 문서에 get/create/update만 허용, list/delete 금지 */
 const FB={projectId:'kids-plan-app',apiKey:'AIzaSyDWxPFq-oPRFcVS27-Nd-zqCkKxGU-6ObY'};
-const LK='kidsPlanShareLink1';
+const LK='uriaiTimeLink1';
 let SY=null;try{SY=JSON.parse(localStorage.getItem(LK))}catch(e){}
 const SYS={msg:SY?'동기화 대기':''};
 const setStat=m=>{SYS.msg=m;const e=document.getElementById('shst');if(e)e.textContent=m};
-const persist=()=>{try{localStorage.setItem('kidsPlanShare1',JSON.stringify(S))}catch(e){}};
+const persist=()=>{try{localStorage.setItem('uriaiTime1',JSON.stringify(S))}catch(e){}};
 const strip=it=>{const{u,...r}=it;return JSON.stringify(r)};
 function mkSH(){const h={ev:{},me:{},ac:{},cfg:JSON.stringify([S.kids,S.s,S.e,S.days,S.md||[],S.mo!==false,S.ah||'dash'])};['ev','me','ac'].forEach(k=>(S[k]||[]).forEach(it=>h[k][it.id]=strip(it)));return h}
 function pruneMe(o){const d=new Date(Date.now()-365*864e5),k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());o.me=(o.me||[]).filter(e=>(e.end||e.date)>=k)}
@@ -200,7 +200,7 @@ function mkPrint(){
  pi.style.zoom=sc;pi.style.margin='0 auto';pg.textContent=`@page{size:A4 ${land?'landscape':'portrait'};margin:10mm}`;
  pr.className='';pr.style.height=Math.floor(h1*sc)+'px';
 }
-const BKK='kidsPlanShareBk1';
+const BKK='uriaiTimeBk1';
 const bkGet=()=>{try{return JSON.parse(localStorage.getItem(BKK))||{}}catch(e){return{}}},bkSet=o=>{try{localStorage.setItem(BKK,JSON.stringify({...bkGet(),...o}))}catch(e){}};
 const FAM=()=>typeof SY!=='undefined'&&!!SY&&!SY.ro,RO=()=>typeof SY!=='undefined'&&!!SY&&!!SY.ro;
 function bkLabel(){const b=bkGet();if(!b.last)return'아직 없음';const d=Math.floor((Date.now()-b.last)/864e5);return d<1?'오늘':d+'일 전'}
