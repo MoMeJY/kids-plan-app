@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<script>try{if(sessionStorage.getItem('pkSplashSeen'))document.documentElement.classList.add('pk-nosplash')}catch(e){}</script>
 <style>
 :root{--bg:#F5F2FB;--ink:#3B3552;--mut:#8A84A3;--line:#ECE8F6;--card:#fff;--acc:#7C6BD6;--soft:#EEEAFB;--red:#E0606B;--blue:#4C86E0}
 @media(prefers-color-scheme:dark){:root{--bg:#17141F;--ink:#ECE9F5;--mut:#9F99B6;--line:#2C2740;--card:#221E31;--acc:#A394F0;--soft:#2E2845;--red:#F0868E;--blue:#82AEF2}}
@@ -112,7 +113,45 @@ body>*:not(#pr){display:none!important}
 .mlg{display:flex;align-items:center;gap:6px;padding:0 14px 6px;font-size:12px;color:var(--mut)}.mlg .tb{position:static;display:inline-block;width:24px;background-color:var(--mut)}
 
 .pf{margin:22px 0 0;text-align:center;font-size:12px}.pf a{color:var(--mut);text-decoration:underline;text-underline-offset:2px}
+/* 플랜키즈 시작 스플래시 — 순수 수직 선형 그라데이션(blob·radial 없음) */
+#pk-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#E8E2FA 0%,#F5F2FB 100%);color:#3B3552;font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;cursor:pointer;opacity:1;transition:opacity .35s ease;-webkit-tap-highlight-color:transparent;user-select:none}
+#pk-splash.pk-out{opacity:0;pointer-events:none}
+.pk-nosplash #pk-splash{display:none!important}
+.pk-center{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 16px}
+.pk-ico{width:clamp(96px,28.4vw,124px);aspect-ratio:1;border-radius:31%;background:#fff;box-shadow:0 12px 32px rgba(82,68,152,.14);display:flex;align-items:center;justify-content:center}
+.pk-ico img{width:80%;height:80%;object-fit:contain;display:block}
+.pk-pill{margin-top:clamp(10px,3.6vw,16px);padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.94);border:1.5px solid #D6CEF0;color:#6652C2;font-size:clamp(11px,3.2vw,14px);font-weight:700;line-height:1.3;white-space:nowrap}
+.pk-name{margin-top:clamp(8px,2.4vw,12px);color:#3B3552;font-size:clamp(34px,10.9vw,54px);font-weight:800;line-height:1.15;letter-spacing:-.03em}
+.pk-sub{margin-top:clamp(6px,2vw,10px);color:#6C638C;font-size:clamp(12.5px,3.6vw,17px);font-weight:400;line-height:1.4;letter-spacing:-.02em}
+.pk-bot{position:absolute;left:0;right:0;bottom:calc(8.5vh + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px}
+.pk-bar{width:clamp(60px,17vw,78px);height:3px;border-radius:999px;background:#E0DAF4;overflow:hidden}
+.pk-bar i{display:block;height:100%;width:0;border-radius:999px;background:#7C6BD6;animation:pkFill 1.15s ease-out forwards}
+.pk-tag{color:#8A84A3;font-size:clamp(10.5px,3vw,13px);line-height:1.3}
+@keyframes pkFill{from{width:0}to{width:100%}}
+@media(prefers-color-scheme:dark){
+#pk-splash{background:linear-gradient(180deg,#211C33 0%,#17141F 100%);color:#ECE9F5}
+#pk-splash .pk-ico{background:#2A2440;box-shadow:0 12px 32px rgba(0,0,0,.38)}
+#pk-splash .pk-pill{background:rgba(255,255,255,.08);border-color:#4A4370;color:#B7A8FF}
+#pk-splash .pk-name{color:#ECE9F5}
+#pk-splash .pk-sub{color:#B8B1CE}
+#pk-splash .pk-bar{background:#322B4A}
+#pk-splash .pk-bar i{background:#A394F0}
+#pk-splash .pk-tag{color:#9F99B6}
+}
+@media print{#pk-splash{display:none!important}}
 </style></head><body>
+<div id="pk-splash" role="status" aria-label="플랜키즈 시작 화면">
+<div class="pk-center">
+<div class="pk-ico"><img src="./icon-512.png" alt="" draggable="false"></div>
+<div class="pk-pill">로그인 없는 가족 일정 관리</div>
+<div class="pk-name">플랜키즈</div>
+<div class="pk-sub">초·중·고 자녀와 가족의 주간·월간 시간표</div>
+</div>
+<div class="pk-bot">
+<div class="pk-bar"><i></i></div>
+<div class="pk-tag">우리 가족 일정을 한눈에</div>
+</div>
+</div>
 <main id="main"></main>
 <nav><button data-a="tab:w">주간계획</button><button data-a="tab:m">월간일정</button><button data-a="tab:a">학원</button><button data-a="tab:s">설정</button></nav>
 <div id="sh"></div>
@@ -409,6 +448,9 @@ document.addEventListener('click',e=>{if(e.target===$sh)return A.close();const e
 function render(){$main.innerHTML=tab==='w'?wk():tab==='m'?mo():tab==='a'?acTab():st();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.a==='tab:'+tab))}
 render();
 hashJoin();bkCheck();if(SY)sync();setInterval(()=>{if(SY&&!document.hidden)sync()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SY)sync()});
+/* 시작 스플래시: 첫 오픈에 1.1초 유지 → 0.35초 페이드아웃 → 제거. 탭하면 즉시 닫힘. sessionStorage로 새로고침·탭 전환 시 중복 표시 방지 */
+(function(){const sp=document.getElementById('pk-splash');if(!sp)return;let seen=false;try{seen=!!sessionStorage.getItem('pkSplashSeen');if(!seen)sessionStorage.setItem('pkSplashSeen','1')}catch(e){}if(seen){sp.remove();return}
+let done=false;const gone=()=>{document.removeEventListener('click',tap,true);sp.remove()};const tap=()=>{if(done)return;done=true;gone()};const close=()=>{if(done)return;done=true;sp.classList.add('pk-out');setTimeout(gone,360)};document.addEventListener('click',tap,true);setTimeout(close,1100)})();
 /* Service Worker 등록 (오프라인/PWA 지원) */
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 </script></body></html>
