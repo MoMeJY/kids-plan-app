@@ -108,7 +108,9 @@ body>*:not(#pr){display:none!important}
 .dn{display:block;height:16px;line-height:16px}.hn{height:12px;line-height:12px}
 .wnav{display:flex;align-items:center;justify-content:center;gap:14px;height:34px;font-size:13px}.wb{border:0;background:var(--soft);color:var(--acc);border-radius:50%;width:28px;height:28px;font-size:18px;padding:0}.wb:disabled{opacity:.3}
 .gh b small{display:block;font-size:10px;font-weight:400;color:var(--mut)}.gh b.hl small{color:var(--red)}
-.ev.cl{background:var(--card)!important;border:1.5px dashed var(--c);color:var(--mut);opacity:.75}.ev.cl small{display:none}
+.ev.cl{background:color-mix(in srgb,var(--mut) 14%,var(--card))!important;border:1px solid color-mix(in srgb,var(--mut) 55%,var(--card));color:var(--mut)!important}.ev.cl.hb{padding-top:19px}
+.ev .rb{position:absolute;top:3px;left:50%;transform:translateX(-50%);writing-mode:horizontal-tb;font-size:10px;font-style:normal;line-height:14px;padding:0 5px;border-radius:7px;background:var(--mut);color:var(--card);white-space:nowrap}
+.lg.c{background:color-mix(in srgb,var(--mut) 14%,var(--card));border:1px solid color-mix(in srgb,var(--mut) 55%,var(--card))}.ev.cl small{display:none}
 .card2{background:var(--soft);border-radius:14px;padding:12px;margin:12px 0}.card2 p{margin:4px 0 8px}.tb.lt{opacity:.75;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.7) 0 2px,transparent 2px 5px)}
 .mlg{display:flex;align-items:center;gap:6px;padding:0 14px 6px;font-size:12px;color:var(--mut)}.mlg .tb{position:static;display:inline-block;width:24px;background-color:var(--mut)}
 
@@ -289,7 +291,7 @@ function acSum(a){const t=dk(new Date()),f=(a.cl||[]).filter(c=>c.e>=t).sort((x,
 function acTab(){if(AK>=S.kids.length)AK=0;const ro=RO(),L=AC().filter(a=>a.k===AK),ended=AC().filter(a=>a.sp&&a.sp.e<dk(new Date()));
  const unl=PLUS?S.ev.filter(e=>e.t==='academy'&&!(e.aid&&AC().some(a=>a.id===e.aid))&&!AC().some(a=>a.k===e.k&&a.n===e.n)):[];
  return`<div class="bar">${S.kids.map((k,i)=>chip('ak:'+i,AK===i,kn(i),k.c)).join('')}</div>
- <div class="body"><div class="pg"><h3 style="margin-top:0">휴무 표시 방식</h3><div class="row">${chip('ah:dash',(S.ah||'dash')==='dash','점선으로 표시')}${chip('ah:hide',S.ah==='hide','안 보이게')}</div><p class="mut">학원 휴무/방학 기간에 해당하는 날의 일정을 주간계획에서 어떻게 보여줄지 정합니다.</p>
+ <div class="body"><div class="pg"><h3 style="margin-top:0">휴무 표시 방식</h3><div class="row">${chip('ah:dash',(S.ah||'dash')==='dash','회색+휴로 표시')}${chip('ah:hide',S.ah==='hide','안 보이게')}</div><p class="mut">학원 휴무/방학 기간에 해당하는 날의 일정을 주간계획에서 어떻게 보여줄지 정합니다.</p>
  ${unl.length&&!ro?`<div class="card2"><b>기존 학원 일정 ${unl.length}개가 목록에 없어요</b><p class="mut">시간표에 입력된 학원 이름으로 목록을 자동으로 만들어 드려요.</p><button class="btn pri" data-a="acmig">목록 만들기</button></div>`:''}
  ${ended.length&&!ro?`<div class="card2"><b>종료된 특강 ${ended.length}개</b><p class="mut">기간이 지난 특강과 그 시간표 일정을 한 번에 정리할 수 있어요.</p><button class="btn" data-a="acclean">정리하기</button></div>`:''}
  <h3>${esc(kn(AK))}의 학원</h3>
@@ -312,11 +314,12 @@ function wk(){
  const H=52,vd=[...S.days].sort(),hrs=S.e-S.s,td=(now.getDay()+6)%7;
  const mon=new Date();mon.setHours(12,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7)+wo*7);const dd=d=>new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+d),dkey=d=>dk(dd(d));
  const vk=fk==='all'?S.kids.map((_,i)=>i):[+fk],gc=`24px repeat(${vd.length},minmax(0,1fr))`;
+ const anyCl=S.ah!=='hide'&&S.ev.some(v=>vk.includes(v.k)&&shown(v)&&vd.some(d=>v.d.includes(d)&&!isOut(v,dkey(d))&&isClosed(v,dkey(d))));
  let hl='';for(let h=S.s;h<S.e;h++)hl+=`<span style="top:${(h-S.s)*H}px;${h==S.s?'transform:none;':''}">${h}</span>`;
  const cols=vd.map(d=>`<div class="dc" style="background-size:100% ${H}px">${S.ev.filter(v=>v.d.includes(d)&&vk.includes(v.k)&&S.kids[v.k]&&shown(v)&&!isOut(v,dkey(d))&&!(S.ah==='hide'&&isClosed(v,dkey(d)))).map(v=>{
   const a=Math.max(v.a,S.s*60),b=Math.min(v.b,S.e*60);if(b<=a)return'';const w=100/vk.length,sib=S.ev.filter(u=>u.k===v.k&&u.d.includes(d)&&shown(u)&&!isOut(u,dkey(d))&&!(S.ah==='hide'&&isClosed(u,dkey(d)))).sort((x,y)=>x.a-y.a||(x.id<y.id?-1:1)),en=[],cm={};sib.forEach(u=>{let c=en.findIndex(e=>e<=u.a);if(c<0){c=en.length;en.push(0)}en[c]=u.b;cm[u.id]=c});const nc=en.length;
-  return`<div class="ev ${v.t} ${vk.length>2?'t3':''} ${isClosed(v,dkey(d))?'cl':''}" data-a="ev:${v.id}" style="--c:${S.kids[v.k].c};top:${(a/60-S.s)*H}px;height:${(b-a)/60*H-1}px;left:${(vk.indexOf(v.k)+cm[v.id]/nc)*w}%;width:calc(${w/nc}% - 1px)"><b>${esc(evName(v))}</b>${vk.length>1?'':`<small>${hm(v.a)}</small>`}</div>`}).join('')}</div>`).join('');
- return`<div class="bar">${chip('fk:all',fk==='all','전체')}${S.kids.map((k,i)=>chip('fk:'+i,fk==String(i),kn(i),k.c)).join('')}<span style="margin-left:auto">${chip('print:',false,'PDF/인쇄')}</span></div>${wnavHTML()}<div class="lgd"><span class="ll"><span><i class="lg a"></i>학원</span><span><i class="lg s"></i>학교</span><span><i class="lg e"></i>기타</span></span>${segHTML(vk)}</div>
+  return`<div class="ev ${v.t} ${vk.length>2?'t3':''} ${isClosed(v,dkey(d))?'cl':''} ${isClosed(v,dkey(d))&&(b-a)/60*H>=34?'hb':''}" data-a="ev:${v.id}" style="--c:${S.kids[v.k].c};top:${(a/60-S.s)*H}px;height:${(b-a)/60*H-1}px;left:${(vk.indexOf(v.k)+cm[v.id]/nc)*w}%;width:calc(${w/nc}% - 1px)">${isClosed(v,dkey(d))&&(b-a)/60*H>=34?'<i class="rb">휴</i>':''}<b>${esc(evName(v))}</b>${vk.length>1?'':`<small>${hm(v.a)}</small>`}</div>`}).join('')}</div>`).join('');
+ return`<div class="bar">${chip('fk:all',fk==='all','전체')}${S.kids.map((k,i)=>chip('fk:'+i,fk==String(i),kn(i),k.c)).join('')}<span style="margin-left:auto">${chip('print:',false,'PDF/인쇄')}</span></div>${wnavHTML()}<div class="lgd"><span class="ll"><span><i class="lg a"></i>학원</span><span><i class="lg s"></i>학교</span><span><i class="lg e"></i>기타</span>${anyCl?'<span><i class="lg c"></i>휴무</span>':''}</span>${segHTML(vk)}</div>
  <div class="body ${vk.length>3?'sx':''}"><div ${vk.length>3?`style="width:${24+vd.length*vk.length*30}px"`:''}><div class="gh" style="grid-template-columns:${gc}"><i></i>${vd.map(d=>`<b class="${wo===0&&d==td?'td':''}${HOL[dkey(d)]?' hl':''}">${DAYS[d]}<small>${dd(d).getDate()}</small></b>`).join('')}</div>
  <div class="gb k${vk.length}" style="grid-template-columns:${gc};height:${hrs*H}px"><div class="tc">${hl}</div>${cols}</div></div></div>${SY&&SY.ro?'':'<button class="fab" data-a="ev:">+</button>'}`}
 

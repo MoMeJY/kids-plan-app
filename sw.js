@@ -1,5 +1,5 @@
 /* 플랜키즈 Service Worker — 오프라인/PWA 지원 */
-const CACHE = 'family-timetable-v7';
+const CACHE = 'family-timetable-v8';
 const PRECACHE = [
   './',
   './index.html',
