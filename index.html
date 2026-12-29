@@ -212,7 +212,7 @@ async function joinCode(c,ro){const old=SY;SY={code:c,ro:!!ro};setStat('확인 �
  try{await sync(true);localStorage.setItem(LK,JSON.stringify(SY));A.close();render();info(ro?'보기 전용으로 연결되었습니다. 이 폰에서는 일정을 볼 수만 있습니다.':'가족 공유에 연결되었습니다. 이 폰의 기존 일정은 가족 일정과 합쳐졌습니다.','참여 완료')}
  catch(x){SY=old;busy=false;A.close();info(x==='nf'?'가족 데이터를 찾을 수 없습니다. 가족 코드를 다시 확인해 주세요.':'연결하지 못했습니다. 인터넷 연결을 확인해 주세요.','참여 실패')}}
 function hashJoin(){const m=location.hash.match(/join=([A-Za-z0-9-]+)/);if(!m)return;const ro=/[&?]ro=1/.test(location.hash);history.replaceState(null,'',location.pathname+location.search);const c=norm(m[1]);if(c.length!==20||FB.projectId.startsWith('YOUR_')||(SY&&SY.code===c&&!!SY.ro===ro))return;ask(ro?'보기 전용 초대 링크입니다. 참여하면 이 폰의 기존 일정은 가족 일정으로 바뀌고, 이 폰에서는 수정할 수 없습니다. 필요하면 먼저 [내보내기]로 백업하세요. 참여할까요?':'초대 링크로 가족 공유에 참여할까요? 이 폰의 일정은 가족 일정과 합쳐집니다.',()=>joinCode(c,ro))}
-const INV=ro=>location.href.split('#')[0]+'#join='+SY.code+(ro?'&ro=1':''),ROB=['fsave','fdel','madd','mdel','kn','kdel','kc','sd','mo','reset','imp','fkid','ftype','fday','fm','fgo','shnew','acnew','acedit','ahol','aft','acadd','acd','acsave','acdel','acdel1','acdel2','acmig','ah','fac','asp','acclean','exc','excx','exdel','fonce','mtt','mfgo','mfedit'];let JR=false;
+const INV=ro=>location.href.split('#')[0]+'#join='+SY.code+(ro?'&ro=1':''),ROB=['fsave','fdel','madd','mdel','kn','kdel','kc','sd','mo','reset','imp','fkid','ftype','fday','fm','fgo','shnew','acnew','acedit','ahol','aft','acadd','acd','acsave','acdel','acdel1','acdel2','acmig','ah','fac','asp','acclean','exc','excx','exdel','exsave','exgo','exedit','fonce','mtt','mfgo','mfedit'];let JR=false;
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(x){return false}}}
 function codeInfo(t,note){$sh.innerHTML=`<div class="sp"><h3>${t}</h3><label>가족 코드</label><div class="cp"><b>${fmt(SY.code)}</b><button class="btn" data-a="cp:c">복사</button></div><label>편집 가능 초대 링크</label><div class="cp"><span class="lk">${esc(INV(false))}</span><button class="btn" data-a="cp:l">복사</button></div><label>보기 전용 초대 링크</label><div class="cp"><span class="lk">${esc(INV(true))}</span><button class="btn" data-a="cp:v">복사</button></div><p class="mut">${esc(note)} 보기 전용은 실수로 고치는 것을 막는 용도이며, 코드를 아는 사람이 편집 방식으로 다시 참여할 수는 있습니다.</p><div class="row end"><button class="btn pri" data-a="close">확인</button></div></div>`;$sh.classList.add('open')}
 function shareHTML(){
@@ -313,7 +313,7 @@ function acForm(){const td=dk(new Date());
 function cleanEx(d,n){const dt=x=>/^\d{4}-\d\d-\d\d$/.test(x||''),mi=x=>x!==null&&x!==''&&x!==undefined&&Number.isInteger(+x)&&+x>=0&&+x<=1440;
  return(d.ex||[]).filter(x=>x&&dt(x.dt)&&((x.ty==='c'&&x.e)||(x.ty==='x'&&x.k>=0&&x.k<n&&TN[x.t]&&x.n&&mi(x.a)&&mi(x.b)&&+x.b>+x.a))).map(x=>x.ty==='c'?{id:String(x.id||('c'+hid(x.e+'|'+x.dt))),ty:'c',e:String(x.e),dt:x.dt}:{id:String(x.id||('x'+uid())),ty:'x',k:+x.k,t:x.t,n:String(x.n).slice(0,8),...(x.aid?{aid:String(x.aid)}:{}),dt:x.dt,a:+x.a,b:+x.b})}
 function cleanAc(d,n){const dt=x=>/^\d{4}-\d\d-\d\d$/.test(x||'');return(d.ac||[]).filter(a=>a&&a.k>=0&&a.k<n&&a.n).map(a=>({id:String(a.id||uid()),k:+a.k,n:String(a.n).slice(0,6),hol:!!a.hol,...(a.sp&&dt(a.sp.s)&&dt(a.sp.e)&&a.sp.e>=a.sp.s?{sp:{s:a.sp.s,e:a.sp.e}}:{}),cl:(a.cl||[]).filter(c=>c&&dt(c.s)&&dt(c.e)&&c.e>=c.s).map(c=>({id:String(c.id||uid()),l:c.l==='휴무'?'휴무':'방학',s:c.s,e:c.e}))}))}
-let MT=false,MP=null;
+let MT=false,MP=null,EF=null,EP=null;
 const EX=()=>S.ex||(S.ex=[]);
 const hid=t=>[...t].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7).toString(36);
 const wdOf=key=>(new Date(key+'T12:00').getDay()+6)%7;
@@ -328,7 +328,11 @@ const onceConf=o=>occ(o.k,o.dt).filter(v=>v.id!==o.id&&v.a<o.b&&o.a<v.b);
 function evAct(o,key){const cx=EX().find(x=>x.ty==='c'&&x.e===o.id&&x.dt===key),ac=!cx&&isClosed(o,key),d=new Date(key+'T12:00');
  $sh.innerHTML=`<div class="sp"><h3>${esc(evName(o))} <small class="mut">${esc(kn(o.k))}</small></h3><p class="mut">${d.getMonth()+1}월 ${d.getDate()}일 (${DAYS[wdOf(key)]}) ${hm(o.a)} ~ ${hm(o.b)}${cx?' · 이 날은 휴강':''}</p>${ac?'<p class="mut">학원 휴무·방학 기간이라 이미 쉬는 날로 표시 중입니다.</p>':''}
  <div class="row" style="flex-direction:column;align-items:stretch;gap:8px;margin-top:10px">${ac?'':`<button class="btn ${cx?'':'pri'}" data-a="${cx?'excx':'exc'}:${o.id}:${key}">${cx?'휴강 취소 (다시 수업)':'이 날만 휴강'}</button>`}<button class="btn" data-a="evedit:${o.id}">일정 수정 (매주 전체)</button><button class="btn" data-a="close">닫기</button></div></div>`;$sh.classList.add('open')}
-function exAct(x){$sh.innerHTML=`<div class="sp"><h3>${esc(evName(x))} <small class="mut">${esc(kn(x.k))}</small></h3><p class="mut">${md(x.dt)} (${DAYS[wdOf(x.dt)]}) ${hm(x.a)} ~ ${hm(x.b)} · 하루만 있는 일정</p><div class="row end"><button class="btn del" data-a="exdel:${x.id}">삭제</button><button class="btn" data-a="close">닫기</button></div></div>`;$sh.classList.add('open')}
+function exAct(x,pf){EF=pf||{id:x.id,dt:x.dt,a:x.a,b:x.b};
+ $sh.innerHTML=`<div class="sp"><h3>${esc(evName(x))} <small class="mut">${esc(kn(x.k))}</small></h3><p class="mut">하루만 있는 일정 · 날짜와 시간을 바꿀 수 있어요</p>
+ <label>날짜 <em>지난 주~다음 주 안에서 고를 수 있어요</em></label><input type="date" min="${weekMin()}" max="${weekMax()}" value="${EF.dt}" oninput="EF.dt=this.value">
+ <label>시간</label><div class="row"><input type="time" step="300" value="${tv(EF.a)}" oninput="EF.a=tm(this.value)"> ~ <input type="time" step="300" value="${tv(EF.b)}" oninput="EF.b=tm(this.value)"></div>
+ <p id="er"></p><div class="row end"><button class="btn del" data-a="exdel:${x.id}">삭제</button><button class="btn" data-a="close">닫기</button><button class="btn pri" data-a="exsave">저장</button></div></div>`;$sh.classList.add('open')}
 function mConf(o){const r=[];if(o.w!=='p')occ(+o.w,o.date).filter(v=>v.a<o.tb&&o.ta<v.b).forEach(v=>r.push({n:evName(v),a:v.a,b:v.b,kind:v._x?'주간계획(하루만)':'주간계획(매주)'}));
  S.me.filter(e=>e.id!==o.id&&e.w===o.w&&e.date===o.date&&!isMulti(e)&&e.ta!=null&&e.ta<o.tb&&o.ta<e.tb).forEach(e=>r.push({n:e.n,a:e.ta,b:e.tb,kind:'월간 일정'}));return r}
 function mConfSheet(cf,o){const who=o.w==='p'?'부모':kn(+o.w);$sh.innerHTML=`<div class="sp"><h3>⚠ 시간이 겹쳐요</h3><p class="mut">${esc(who)}의 ${md(o.date)} ${hm(o.ta)}~${hm(o.tb)} 일정이 아래 일정과 겹칩니다. 수정하시겠어요, 그대로 저장하시겠어요?</p>${cf.slice(0,5).map(e=>`<div class="li"><i class="dot" style="background:${o.w==='p'?PC:S.kids[+o.w].c}"></i><span><b>${esc(e.n)}</b> · ${e.kind}<br><small class="mut">${hm(e.a)} ~ ${hm(e.b)}</small></span></div>`).join('')}${cf.length>5?`<p class="mut">외 ${cf.length-5}건</p>`:''}<div class="row end"><button class="btn" data-a="mfedit">수정하기</button><button class="btn pri" data-a="mfgo">그대로 저장</button></div></div>`;$sh.classList.add('open')}
@@ -349,8 +353,8 @@ function wk(){
 
 /* 일정 폼 */
 function conflicts(o){return S.ev.filter(e=>e.id!==o.id&&e.k===o.k&&e.d.some(d=>o.d.includes(d))&&e.a<o.b&&o.a<e.b&&perOverlap(e,o)&&(S.mo===false||!e.m||!o.m||e.m==='both'||o.m==='both'||e.m===o.m))}
-function conflictSheet(cf,dt){const dn=e=>e.d.filter(x=>F.d.includes(x)).map(x=>DAYS[x]).join('·')+'요일';
- $sh.innerHTML=`<div class="sp"><h3>⚠ 겹치는 일정이 있어요</h3><p class="mut">${esc(kn(F.k))}의 다른 일정과 시간이 겹칩니다. 수정하시겠어요, 그대로 저장하시겠어요?</p>${cf.slice(0,5).map(e=>`<div class="li"><i class="dot" style="background:${S.kids[e.k].c}"></i><span><b>${esc(evName(e))}</b> · ${TN[e.t]}<br><small class="mut">${dt?md(dt)+(e._x?' (하루만) ':' (매주) '):dn(e)+' '}${hm(e.a)} ~ ${hm(e.b)}</small></span></div>`).join('')}${cf.length>5?`<p class="mut">외 ${cf.length-5}건</p>`:''}<div class="row end"><button class="btn" data-a="fedit">수정하기</button><button class="btn pri" data-a="fgo">그대로 저장</button></div></div>`;$sh.classList.add('open')}
+function conflictSheet(cf,dt,ex){const dn=e=>e.d.filter(x=>F.d.includes(x)).map(x=>DAYS[x]).join('·')+'요일';
+ $sh.innerHTML=`<div class="sp"><h3>⚠ 겹치는 일정이 있어요</h3><p class="mut">${esc(kn(ex?ex.k:F.k))}의 다른 일정과 시간이 겹칩니다. 수정하시겠어요, 그대로 저장하시겠어요?</p>${cf.slice(0,5).map(e=>`<div class="li"><i class="dot" style="background:${S.kids[e.k].c}"></i><span><b>${esc(evName(e))}</b> · ${TN[e.t]}<br><small class="mut">${dt?md(dt)+(e._x?' (하루만) ':' (매주) '):dn(e)+' '}${hm(e.a)} ~ ${hm(e.b)}</small></span></div>`).join('')}${cf.length>5?`<p class="mut">외 ${cf.length-5}건</p>`:''}<div class="row end"><button class="btn" data-a="${ex?'exedit':'fedit'}">수정하기</button><button class="btn pri" data-a="${ex?'exgo':'fgo'}">그대로 저장</button></div></div>`;$sh.classList.add('open')}
 function evForm(){
  const t=F.t==='school',L=AC().filter(a=>a.k===F.k);
  $sh.innerHTML=`<div class="sp"><h3>${F.id?'일정 수정':'일정 추가'}</h3>
@@ -419,6 +423,13 @@ const A={
  exc:(id,key)=>{if(!S.ev.some(e=>e.id===id))return;const x={id:'c'+hid(id+'|'+key),ty:'c',e:id,dt:key};if(!EX().some(y=>y.id===x.id))EX().push(x);save();A.close();render()},
  excx:(id,key)=>{S.ex=EX().filter(x=>!(x.ty==='c'&&x.e===id&&x.dt===key));save();A.close();render()},
  exdel:id=>{S.ex=EX().filter(x=>x.id!==id);save();A.close();render()},
+ exsave:()=>{const x=EX().find(y=>y.id===EF.id);if(!x)return;const er=m=>document.getElementById('er').textContent=m;
+  if(!EF.dt||EF.dt<weekMin()||EF.dt>weekMax())return er('날짜를 지난 주~다음 주 안에서 골라 주세요.');
+  if(!(EF.b>EF.a))return er('종료 시간이 시작 시간보다 늦어야 합니다.');
+  const o={...x,dt:EF.dt,a:EF.a,b:EF.b},cf=onceConf(o);if(cf.length){EP=o;return conflictSheet(cf,o.dt,o)}
+  EP=o;A.exgo()},
+ exgo:()=>{if(!EP)return;const o=EP;EP=null;S.ex=EX().map(y=>y.id===o.id?o:y);wo=wkOffset(o.dt);save();A.close();render()},
+ exedit:()=>{const x=EX().find(y=>y.id===(EP||EF||{}).id);if(!x)return;exAct(x,{id:x.id,dt:EP?EP.dt:EF.dt,a:EP?EP.a:EF.a,b:EP?EP.b:EF.b});EP=null},
  evedit:id=>A.ev(id),
  fonce:v=>{F.once=v==='1';if(F.once){F.dt=F.dt||dk(new Date());F.m='both'}evForm()},
  mtt:()=>{MT=!MT;const c=document.getElementById('mtc'),r=document.getElementById('tmr');if(c)c.classList.toggle('on',MT);if(r)r.style.display=MT?'flex':'none'},
