@@ -160,6 +160,23 @@ body>*:not(#pr){display:none!important}
 .pp1-hl{outline:2.5px solid var(--acc);outline-offset:4px;border-radius:12px;transition:outline-color .4s ease}
 .ev .rb.bi{background:#5C6BC0;color:#fff}
 .mc s.mm{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.38);font-weight:700}
+.li.editing{background:var(--soft);border-radius:10px;padding:6px 8px;margin:2px -8px}
+.li .li-acts{display:flex;gap:6px;flex-shrink:0}
+.li .li-acts button{border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:8px;padding:3px 8px;font-size:11.5px;cursor:pointer}
+.li .li-acts button.del{color:var(--red)}
+.gb{position:relative}
+.now-ln{position:absolute;left:24px;right:0;height:1px;background:rgba(239,68,68,.38);z-index:5;pointer-events:none}
+.now-td{position:absolute;height:1px;background:#EF4444;z-index:6;pointer-events:none}
+.now-tag{position:absolute;left:0;width:23px;transform:translateY(-50%);background:#EF4444;color:#fff;font-size:8.5px;font-weight:700;line-height:13px;border-radius:4px;text-align:center;z-index:7;pointer-events:none}
+@media print{.now-ln,.now-td,.now-tag{display:none!important}}
+
+.wi{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex-shrink:0;line-height:1}
+.wi svg{display:block;width:12px;height:12px}
+.mc s .wi{margin-left:2px;margin-right:0}.mc s .wi svg{width:10px;height:10px}
+.wi-btn{border:none;background:transparent;padding:2px 3px;margin-left:3px;cursor:pointer;display:inline-flex;align-items:center;vertical-align:middle}
+.wi-btn svg{width:15px;height:15px}
+.tb-wi{position:absolute;z-index:4;pointer-events:none;line-height:1;display:inline-flex}
+.tb-wi svg{width:11px;height:11px;filter:drop-shadow(0 0 1px rgba(255,255,255,.9))}
 </style></head><body>
 <div id="pk-splash" role="status" aria-label="플랜키즈 시작 화면">
 <div class="pk-center">
@@ -230,7 +247,7 @@ async function joinCode(c,ro){const old=SY;SY={code:c,ro:!!ro};setStat('확인 �
  try{await sync(true);localStorage.setItem(LK,JSON.stringify(SY));A.close();render();info(ro?'보기 전용으로 연결되었습니다. 이 폰에서는 일정을 볼 수만 있습니다.':'가족 공유에 연결되었습니다. 이 폰의 기존 일정은 가족 일정과 합쳐졌습니다.','참여 완료')}
  catch(x){SY=old;busy=false;A.close();info(x==='nf'?'가족 데이터를 찾을 수 없습니다. 가족 코드를 다시 확인해 주세요.':'연결하지 못했습니다. 인터넷 연결을 확인해 주세요.','참여 실패')}}
 function hashJoin(){const m=location.hash.match(/join=([A-Za-z0-9-]+)/);if(!m)return;const ro=/[&?]ro=1/.test(location.hash);history.replaceState(null,'',location.pathname+location.search);const c=norm(m[1]);if(c.length!==20||FB.projectId.startsWith('YOUR_')||(SY&&SY.code===c&&!!SY.ro===ro))return;ask(ro?'보기 전용 초대 링크입니다. 참여하면 이 폰의 기존 일정은 가족 일정으로 바뀌고, 이 폰에서는 수정할 수 없습니다. 필요하면 먼저 [내보내기]로 백업하세요. 참여할까요?':'초대 링크로 가족 공유에 참여할까요? 이 폰의 일정은 가족 일정과 합쳐집니다.',()=>joinCode(c,ro))}
-const INV=ro=>location.href.split('#')[0]+'#join='+SY.code+(ro?'&ro=1':''),ROB=['fsave','fdel','madd','mdel','kn','kdel','kc','sd','mo','reset','imp','fkid','ftype','fday','fm','fgo','shnew','acnew','acedit','ahol','aft','acadd','acd','acsave','acdel','acdel1','acdel2','acmig','ah','fac','asp','acclean','exc','excx','exdel','exsave','exgo','exedit','fonce','mtt','mfgo','mfedit'];let JR=false;
+const INV=ro=>location.href.split('#')[0]+'#join='+SY.code+(ro?'&ro=1':''),ROB=['fsave','fdel','madd','mdel','medit','mcancel','mwarnx','kn','kdel','kc','sd','mo','reset','imp','fkid','ftype','fday','fm','fgo','shnew','acnew','acedit','ahol','aft','acadd','acd','acsave','acdel','acdel1','acdel2','acmig','ah','fac','asp','acclean','exc','excx','exdel','exsave','exgo','exedit','fonce','mtt','mfgo','mfedit'];let JR=false;
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(x){return false}}}
 function codeInfo(t,note){$sh.innerHTML=`<div class="sp"><h3>${t}</h3><label>가족 코드</label><div class="cp"><b>${fmt(SY.code)}</b><button class="btn" data-a="cp:c">복사</button></div><label>편집 가능 초대 링크</label><div class="cp"><span class="lk">${esc(INV(false))}</span><button class="btn" data-a="cp:l">복사</button></div><label>보기 전용 초대 링크</label><div class="cp"><span class="lk">${esc(INV(true))}</span><button class="btn" data-a="cp:v">복사</button></div><p class="mut">${esc(note)} 보기 전용은 실수로 고치는 것을 막는 용도이며, 코드를 아는 사람이 편집 방식으로 다시 참여할 수는 있습니다.</p><div class="row end"><button class="btn pri" data-a="close">확인</button></div></div>`;$sh.classList.add('open')}
 function shareHTML(){
@@ -286,7 +303,7 @@ function clean(d){
  const o={kids:d.kids.map((k,i)=>({n:String(k&&k.n||'').slice(0,6),c:k&&/^#[0-9a-fA-F]{6}$/.test(k.c)?k.c:PAL[i]})),s:num(d.s,0,23,8),e:num(d.e,1,24,22),days:[...new Set((d.days||[]).map(Number).filter(x=>x>=0&&x<=6))].sort(),md:(Array.isArray(d.md)?d.md:[]).slice(0,n).map(x=>x==='vac'?'vac':'sem'),mo:d.mo!==false,ev:[],me:[]};
  if(o.s>=o.e){o.s=8;o.e=22}if(!o.days.length)o.days=[0,1,2,3,4,5,6];
  (d.ev||[]).forEach(e=>{if(!e||!(e.k>=0&&e.k<n)||!TN[e.t]||!Array.isArray(e.d)||!(e.b>e.a))return;const dd=e.d.map(Number).filter(x=>x>=0&&x<=6);if(dd.length)o.ev.push({...(e.aid?{aid:String(e.aid)}:{}),id:String(e.id||uid()),m:e.m==='sem'||e.m==='vac'?e.m:'both',...(e.rep==='bi'&&/^\d{4}-\d\d-\d\d$/.test(e.ra||'')?{rep:'bi',ra:e.ra}:{}),k:+e.k,t:e.t,n:String(e.n||'').slice(0,8),d:dd,a:+e.a,b:+e.b})});
- (d.me||[]).forEach(e=>{if(!e||!/^\d{4}-\d\d-\d\d$/.test(e.date))return;const ws=(Array.isArray(e.w)?e.w:[e.w]).map(String).filter(x=>x==='p'||(x!==''&&+x>=0&&+x<n));if(!ws.length)return;const u=[...new Set(ws)];o.me.push({id:String(e.id||uid()),w:u.length>1?u:u[0],date:e.date,n:String(e.n||'').slice(0,12),...(e.ta!=null&&e.tb!=null&&Number.isInteger(+e.ta)&&Number.isInteger(+e.tb)&&+e.ta>=0&&+e.tb<=1440&&+e.tb>+e.ta?{ta:+e.ta,tb:+e.tb}:{}),...(/^\d{4}-\d\d-\d\d$/.test(e.end||'')&&e.end>e.date?{end:e.end}:{})})});
+ (d.me||[]).forEach(e=>{if(!e||!/^\d{4}-\d\d-\d\d$/.test(e.date))return;const ws=(Array.isArray(e.w)?e.w:[e.w]).map(String).filter(x=>x==='p'||(x!==''&&+x>=0&&+x<n));if(!ws.length)return;const u=[...new Set(ws)];o.me.push({id:String(e.id||uid()),w:u.length>1?u:u[0],date:e.date,n:String(e.n||'').slice(0,12),...(e.ta!=null&&e.tb!=null&&Number.isInteger(+e.ta)&&Number.isInteger(+e.tb)&&+e.ta>=0&&+e.tb<=1440&&+e.tb>+e.ta?{ta:+e.ta,tb:+e.tb}:{}),...(/^\d{4}-\d\d-\d\d$/.test(e.end||'')&&e.end>e.date?{end:e.end}:{}),...(e.nw?{nw:1}:{})})});
  o.ah=d.ah==='hide'?'hide':'dash';o.ac=cleanAc(d,n);o.ex=cleanEx(d,n);o.sc=cleanSc(d,n);return o}
 function impFile(inp){if(SY&&SY.ro){inp.value='';return}const f=inp.files[0];inp.value='';if(!f)return;const r=new FileReader();
  r.onload=()=>{let o;try{o=clean(JSON.parse(r.result))}catch(x){return info(typeof x==='string'?x:'파일을 읽을 수 없습니다. [내보내기]로 저장한 .json 파일을 선택해 주세요.','불러오기 실패')}
@@ -379,12 +396,15 @@ const repOverlap=(e,o)=>{const er=e.rep==='bi'&&e.ra,or=o.rep==='bi'&&o.ra;if(!e
 const repLabel=v=>v.rep==='bi'?'격주':'매주';
 
 /* P1-6 다자 동시 월간 일정 헬퍼 */
+
+const WARN_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5L22 20.5H2L12 2.5Z" fill="#fff" stroke="#E11D48" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5.2" stroke="#E11D48" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.25" fill="#E11D48"/></svg>';
+const meWarn=e=>!e._sc&&!e.light&&!e.nw&&mConf(e).length>0;
 const meWs=e=>Array.isArray(e.w)?e.w:[e.w];
 const meCols=(e,P)=>meWs(e).map(id=>{const p=P.find(x=>x.id===id);return p?p.c:''}).filter(Boolean);
 const meNames=(e,P)=>meWs(e).map(id=>{const p=P.find(x=>x.id===id);return p?p.n:''}).filter(Boolean).join('·');
 const dotBg=(e,P)=>{const cs=meCols(e,P);if(cs.length<=1)return cs[0]||'#999';const n=cs.length;return'conic-gradient('+cs.map((c,i)=>`${c} ${Math.round(i*100/n)}% ${Math.round((i+1)*100/n)}%`).join(',')+')'};
 const barBg=(e,P)=>{const cs=meCols(e,P);if(cs.length<=1)return cs[0]||'#999';const n=cs.length;return'linear-gradient(90deg,'+cs.map((c,i)=>`${c} ${Math.round(i*100/n)}% ${Math.round((i+1)*100/n)}%`).join(',')+')'};
-let WS=['p'];
+let WS=['p'],ME=null;
 
 
 function occ(k,key){const wd=wdOf(key);return[...S.ev.filter(v=>v.k===k&&v.d.includes(wd)),...exOf(key).filter(v=>v.k===k)].filter(v=>shownOn(v,key)&&repMatch(v,key)&&!isOut(v,key)&&!isClosed(v,key))}
@@ -408,8 +428,31 @@ function exAct(x,pf){EF=pf||{id:x.id,dt:x.dt,a:x.a,b:x.b};
  <label>날짜 <em>지난 주~다다음 주 안에서 고를 수 있어요</em></label><input type="date" min="${weekMin()}" max="${weekMax()}" value="${EF.dt}" oninput="EF.dt=this.value">
  <label>시간</label><div class="row"><input type="time" step="300" value="${tv(EF.a)}" oninput="EF.a=tm(this.value)"> ~ <input type="time" step="300" value="${tv(EF.b)}" oninput="EF.b=tm(this.value)"></div>
  <p id="er"></p><div class="row end"><button class="btn del" data-a="exdel:${x.id}">삭제</button><button class="btn" data-a="close">닫기</button><button class="btn pri" data-a="exsave">저장</button></div></div>`;$sh.classList.add('open')}
-function mConf(o){const r=[],ws=meWs(o),P=people();ws.forEach(pid=>{const wn=pid==='p'?'부모':kn(+pid),wc=pid==='p'?PC:S.kids[+pid].c;if(pid!=='p')occ(+pid,o.date).filter(v=>v.a<o.tb&&o.ta<v.b).forEach(v=>r.push({n:evName(v),a:v.a,b:v.b,who:wn,c:wc,kind:v._x?'주간계획(하루만)':(v.rep==='bi'?'주간계획(격주)':'주간계획(매주)')}));S.me.filter(e=>e.id!==o.id&&meWs(e).includes(pid)&&e.date===o.date&&!isMulti(e)&&e.ta!=null&&e.ta<o.tb&&o.ta<e.tb).forEach(e=>{if(!r.some(x=>x.mid===e.id&&x.who===wn))r.push({mid:e.id,n:e.n,a:e.ta,b:e.tb,who:wn,c:wc,kind:'월간 일정'})})});return r}
-function mConfSheet(cf,o){const P=people(),who=meNames(o,P);$sh.innerHTML=`<div class="sp"><h3>⚠ 시간이 겹쳐요</h3><p class="mut">${esc(who)}의 ${md(o.date)} ${hm(o.ta)}~${hm(o.tb)} 일정이 아래 일정과 겹칩니다. 수정하시겠어요, 그대로 저장하시겠어요?</p>${cf.slice(0,5).map(e=>`<div class="li"><i class="dot" style="background:${e.c||PC}"></i><span><b>${esc(e.who||'')} · ${esc(e.n)}</b> · ${e.kind}<br><small class="mut">${hm(e.a)} ~ ${hm(e.b)}</small></span></div>`).join('')}${cf.length>5?`<p class="mut">외 ${cf.length-5}건</p>`:''}<div class="row end"><button class="btn" data-a="mfedit">수정하기</button><button class="btn pri" data-a="mfgo">그대로 저장</button></div></div>`;$sh.classList.add('open')}
+function mConf(o){const r=[],ws=meWs(o),timed=o.ta!=null;
+ if(timed){ws.forEach(pid=>{const wn=pid==='p'?'부모':kn(+pid),wc=pid==='p'?PC:S.kids[+pid].c;if(pid!=='p')occ(+pid,o.date).filter(v=>v.a<o.tb&&o.ta<v.b).forEach(v=>r.push({dt:o.date,n:evName(v),a:v.a,b:v.b,who:wn,c:wc,kind:v._x?'주간계획(하루만)':(v.rep==='bi'?'주간계획(격주)':'주간계획(매주)')}));S.me.filter(e=>e.id!==o.id&&meWs(e).includes(pid)&&e.date===o.date&&!isMulti(e)&&e.ta!=null&&e.ta<o.tb&&o.ta<e.tb).forEach(e=>{if(!r.some(x=>x.mid===e.id&&x.who===wn))r.push({mid:e.id,dt:o.date,n:e.n,a:e.ta,b:e.tb,who:wn,c:wc,kind:'월간 일정'})})});return r}
+ const endD=o.end||o.date;const cur=new Date(o.date+'T12:00'),last=new Date(endD+'T12:00');let guard=0;
+ while(cur<=last&&guard<62){const k=dk(cur);ws.forEach(pid=>{if(pid==='p')return;const wn=kn(+pid),wc=S.kids[+pid].c;occ(+pid,k).forEach(v=>r.push({dt:k,n:evName(v),a:v.a,b:v.b,who:wn,c:wc,kind:v._x?'주간계획(하루만)':(v.rep==='bi'?'주간계획(격주)':'주간계획(매주)')}))});cur.setDate(cur.getDate()+1);guard++}
+ return r}
+function mWarnSheet(cf,o,k){const P=people(),who=meNames(o,P),timed=o.ta!=null,rng=isMulti(o)?`${md(o.date)}~${md(o.end)}`:md(o.date);$sh.innerHTML=`<div class="sp"><h3>${timed?'⚠ 시간이 겹쳐요':'⚠ 같은 날 주간계획이 있어요'}</h3><p class="mut">${esc(who)}의 ${rng}${timed?` ${hm(o.ta)}~${hm(o.tb)}`:''} 일정${timed?'이 아래 일정과 겹칩니다.':' 날짜에 아래 주간계획 일정이 있습니다.'}</p>${cf.slice(0,5).map(e=>`<div class="li"><i class="dot" style="background:${e.c||PC}"></i><span><b>${esc(e.who||'')} · ${esc(e.n)}</b> · ${e.kind}<br><small class="mut">${e.dt?md(e.dt)+' ':''}${hm(e.a)} ~ ${hm(e.b)}</small></span></div>`).join('')}${cf.length>5?`<p class="mut">외 ${cf.length-5}건</p>`:''}<div class="row end"><button class="btn" data-a="mwarnx:${o.id}:${k}">다시 알리지 않음</button><button class="btn pri" data-a="mwarnback:${k}">닫기</button></div></div>`;$sh.classList.add('open')}
+function mConfSheet(cf,o){const P=people(),who=meNames(o,P),timed=o.ta!=null,rng=isMulti(o)?`${md(o.date)}~${md(o.end)}`:md(o.date);$sh.innerHTML=`<div class="sp"><h3>${timed?'⚠ 시간이 겹쳐요':'⚠ 같은 날 주간계획이 있어요'}</h3><p class="mut">${esc(who)}의 ${rng}${timed?` ${hm(o.ta)}~${hm(o.tb)}`:''} 일정${timed?'이 아래 일정과 겹칩니다.':' 날짜에 아래 주간계획 일정이 있습니다.'} 수정하시겠어요, 그대로 저장하시겠어요?</p>${cf.slice(0,5).map(e=>`<div class="li"><i class="dot" style="background:${e.c||PC}"></i><span><b>${esc(e.who||'')} · ${esc(e.n)}</b> · ${e.kind}<br><small class="mut">${e.dt?md(e.dt)+' ':''}${hm(e.a)} ~ ${hm(e.b)}</small></span></div>`).join('')}${cf.length>5?`<p class="mut">외 ${cf.length-5}건</p>`:''}<div class="row end"><button class="btn" data-a="mfedit">수정하기</button><button class="btn pri" data-a="mfgo">그대로 저장</button></div></div>`;$sh.classList.add('open')}
+
+/* P1-3 현재시각 기준선 */
+function nowLineHTML(vd,td,H){
+ if(UV||wo!==0)return'';
+ const dn=new Date(),nm=dn.getHours()*60+dn.getMinutes();
+ if(nm<S.s*60||nm>S.e*60)return'';
+ const top=(nm/60-S.s)*H,idx=vd.indexOf(td),lbl='now';
+ const tdSeg=idx>=0?`<i class="now-td" style="top:${top}px;left:calc(24px + (100% - 24px)/${vd.length}*${idx});width:calc((100% - 24px)/${vd.length})"></i>`:'';
+ return`<i class="now-ln" style="top:${top}px"></i>${tdSeg}<span class="now-tag" style="top:${top}px">${lbl}</span>`}
+function updateNowLine(){
+ if(tab!=='w'||UV||wo!==0)return;
+ const gb=document.querySelector('.gb');if(!gb)return;
+ const H=52,dn=new Date(),nm=dn.getHours()*60+dn.getMinutes();
+ gb.querySelectorAll('.now-ln,.now-td,.now-tag').forEach(x=>x.remove());
+ if(nm<S.s*60||nm>S.e*60)return;
+ const vd=[...S.days].sort(),td=(dn.getDay()+6)%7;
+ gb.insertAdjacentHTML('beforeend',nowLineHTML(vd,td,H))}
+setInterval(()=>{if(!document.hidden)updateNowLine()},60000);
 function wk(){
  const H=52,vd=[...S.days].sort(),hrs=S.e-S.s,td=(now.getDay()+6)%7;
  const mon=new Date();mon.setHours(12,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7)+wo*7);const dd=d=>new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+d),dkey=d=>dk(dd(d));
@@ -425,7 +468,7 @@ function wk(){
  const hdrCells=vd.map(d=>UV?`<b>${DAYS[d]}</b>`:`<b class="${wo===0&&d==td?'td':''}${HOL[dkey(d)]?' hl':''}">${DAYS[d]}<small>${dd(d).getDate()}${isVacDay(vk[0],dkey(d))&&fk!=='all'?'·방':''}</small></b>`).join('');
  return`<div class="bar">${chip('fk:all',fk==='all','전체')}${S.kids.map((k,i)=>chip('fk:'+i,fk==String(i),kn(i),k.c)).join('')}${SY&&SY.ro?'':'<button type="button" class="pp1-pm" data-a="pp1go" aria-label="자녀 인원·이름 설정으로 이동">+/-</button>'}<span style="margin-left:auto">${chip('print:',false,'PDF/인쇄')}</span></div>${warn}${wnavHTML()}<div class="lgd"><span class="ll"><span><i class="lg a"></i>학원</span><span><i class="lg s"></i>학교</span><span><i class="lg e"></i>기타</span>${anyCl?'<span><i class="lg c"></i>휴원</span>':''}</span>${segHTML(vk)}</div>
  <div class="body ${vk.length>3?'sx':''}"><div ${vk.length>3?`style="width:${24+vd.length*vk.length*30}px"`:''}><div class="gh" style="grid-template-columns:${gc}"><i></i>${hdrCells}</div>
- <div class="gb k${vk.length}" style="grid-template-columns:${gc};height:${hrs*H}px"><div class="tc">${hl}</div>${cols}</div></div></div>${SY&&SY.ro?'':'<button class="fab" data-a="ev:">+</button>'}`}
+ <div class="gb k${vk.length}" style="grid-template-columns:${gc};height:${hrs*H}px"><div class="tc">${hl}</div>${cols}${nowLineHTML(vd,td,H)}</div></div></div>${SY&&SY.ro?'':'<button class="fab" data-a="ev:">+</button>'}`}
 
 /* 일정 폼 */
 function conflicts(o){return S.ev.filter(e=>e.id!==o.id&&e.k===o.k&&e.d.some(d=>o.d.includes(d))&&e.a<o.b&&o.a<e.b&&perOverlap(e,o)&&repOverlap(e,o)&&(S.mo===false||!e.m||!o.m||e.m==='both'||o.m==='both'||e.m===o.m))}
@@ -460,20 +503,20 @@ function mo(){
  let g='';
  WK.forEach(({days,keys,segs,L})=>{
   g+='<div class="wr">'+days.map((dt,c)=>{const k=keys[c],ho=HOL[k],es=single.filter(e=>e.date===k),cSegs=segs.filter(s=>s.a<=c&&s.b>=c),sp=cSegs.length?(Math.max(...cSegs.map(s=>s.l))+1)*8+3:1;
-   return`<div class="mc ${dt.getMonth()!==m?'out':''} ${k===tk?'tdy':''} ${c==6?'su':c==5?'sa':''} ${ho?'ho':''}" data-a="day:${k}" style="min-height:${mh}px"><span class="dn">${dt.getDate()}</span><span class="hn">${ho||''}</span><div style="height:${sp}px"></div>${es.length>2?`<div class="dts">${es.slice(0,4).map(e=>`<i style="background:${dotBg(e,P)}"></i>`).join('')}</div>${es.length>4?`<em>+${es.length-4}</em>`:''}`:es.map(e=>e._sc?`<s class="scv" style="--c:${pc(e.w)}">${esc(e.n)}</s>`:`<s class="${meWs(e).length>1?'mm':''}" style="background:${barBg(e,P)}">${esc(e.n)}</s>`).join('')}</div>`}).join('')
-  +segs.map(s=>{const n=s.b-s.a+1,r1=s.cs?0:3,r2=s.ce?0:3,i1=s.cs?0:3,i2=s.ce?0:3,cs=s.e.light?[]:meCols(s.e,P),bg=s.e.light?pc(s.e.w):barBg(s.e,P),rep=!s.e.light&&cs.length>1&&n>1;return`<i class="tb${s.e.light?' lt':''}" style="left:calc((100% - 18px)/7*${s.a} + ${3*s.a+i1}px);width:calc((100% - 18px)/7*${n} + ${3*(n-1)-i1-i2}px);top:${34+s.l*8}px;${rep?'display:flex;overflow:hidden;':'background:'+bg+';'}border-radius:${r1}px ${r2}px ${r2}px ${r1}px">${rep?Array.from({length:n},()=>`<b style="flex:1;height:100%;background:${bg}"></b>`).join(''):''}</i>`}).join('')+'</div>'});
+   return`<div class="mc ${dt.getMonth()!==m?'out':''} ${k===tk?'tdy':''} ${c==6?'su':c==5?'sa':''} ${ho?'ho':''}" data-a="day:${k}" style="min-height:${mh}px"><span class="dn">${dt.getDate()}</span><span class="hn">${ho||''}</span><div style="height:${sp}px"></div>${es.length>2?`<div class="dts">${es.slice(0,4).map(e=>`<i style="background:${dotBg(e,P)}"></i>`).join('')}</div>${es.length>4?`<em>+${es.length-4}</em>`:''}`:es.map(e=>e._sc?`<s class="scv" style="--c:${pc(e.w)}">${esc(e.n)}</s>`:`<s class="${meWs(e).length>1?'mm':''}" style="background:${barBg(e,P)}">${esc(e.n)}${meWarn(e)?`<i class="wi">${WARN_SVG}</i>`:''}</s>`).join('')}</div>`}).join('')
+  +segs.map(s=>{const n=s.b-s.a+1,r1=s.cs?0:3,r2=s.ce?0:3,i1=s.cs?0:3,i2=s.ce?0:3,cs=s.e.light?[]:meCols(s.e,P),bg=s.e.light?pc(s.e.w):barBg(s.e,P),rep=!s.e.light&&cs.length>1&&n>1;return`<i class="tb${s.e.light?' lt':''}" style="left:calc((100% - 18px)/7*${s.a} + ${3*s.a+i1}px);width:calc((100% - 18px)/7*${n} + ${3*(n-1)-i1-i2}px);top:${34+s.l*8}px;${rep?'display:flex;overflow:hidden;':(s.e.light?'background-color:'+bg+';':'background:'+bg+';')}border-radius:${r1}px ${r2}px ${r2}px ${r1}px">${rep?Array.from({length:n},()=>`<b style="flex:1;height:100%;background:${bg}"></b>`).join(''):''}</i>${!s.e.light&&!s.ce&&meWarn(s.e)?`<i class="tb-wi" style="left:calc((100% - 18px)/7*${s.b+1} + ${3*s.b-i2-11}px);top:${34+s.l*8-3}px">${WARN_SVG}</i>`:''}`}).join('')+'</div>'});
  return`<div class="bar">${chip('mp:all',mp==='all','전체')}${P.map(p=>chip('mp:'+p.id,mp===p.id,p.n,p.c)).join('')}${SY&&SY.ro?'':'<button type="button" class="pp1-pm" data-a="pp1go" aria-label="자녀 인원·이름 설정으로 이동">+/-</button>'}<span style="margin-left:auto">${chip('print:',false,'PDF/인쇄')}</span></div>
  <div class="body"><div class="mh"><button data-a="mv:-1">‹</button>${y}년 ${m+1}월<button data-a="mv:1">›</button></div>
  ${WK.some(w=>w.segs.some(x=>x.e.light))?'<div class="mlg"><i class="tb lt"></i>학원 휴원</div>':''}<div class="mg">${DAYS.map(d=>`<div class="wd">${d}</div>`).join('')}${g}</div></div>`}
 function dayForm(k,pf){pf=pf||{};MT=!!pf.t;
  const P=people(),scDay=SC().flatMap(c=>c.t==='hol'&&c.s===k?[{id:c.id,w:String(c.k),n:'자율휴교',_sc:1,_sct:'hol'}]:(c.t==='vac'?(c.s===k&&c.e===k?[{id:c.id,w:String(c.k),n:'방학시작·종료',_sc:1,_sct:'vac'}]:[...(c.s===k?[{id:c.id,w:String(c.k),n:'방학시작',_sc:1,_sct:'vac'}]:[]),...(c.e===k?[{id:c.id,w:String(c.k),n:'방학종료',_sc:1,_sct:'vac'}]:[])]):[])),es=[...scDay,...S.me.filter(e=>e.date<=k&&(e.end||e.date)>=k)],d=new Date(k+'T00:00'),ho=HOL[k];
  $sh.innerHTML=`<div class="sp"><h3>${d.getMonth()+1}월 ${d.getDate()}일 (${DAYS[(d.getDay()+6)%7]})</h3>${ho?`<p class="mut" style="color:var(--red)">${ho}</p>`:''}
- ${es.length?es.map(e=>{const nm=meNames(e,P);return nm?`<div class="li"><i class="dot" style="background:${dotBg(e,P)}"></i><span><b>${esc(nm)}</b> ${esc(e.n)}${e.ta!=null?` <small class="mut">${hm(e.ta)}~${hm(e.tb)}</small>`:''}${isMulti(e)?` <small class="mut">${md(e.date)}~${md(e.end)}</small>`:''}</span>${e._sc?'<small class="mut">학교/학원</small>':(SY&&SY.ro?'':`<button data-a="mdel:${e.id}:${k}">삭제</button>`)}</div>`:''}).join(''):(crRows(k)?'':'<p class="mut">등록된 일정이 없습니다.</p>')}${crRows(k)}
- ${SY&&SY.ro?'<div class="row end"><button class="btn pri" data-a="close">닫기</button></div>':`<label>일정 추가 <em>여러 명 동시 선택 가능</em></label><div class="row">${P.map(p=>chip('mw:'+p.id+':'+k,WS.includes(p.id),p.n,p.c)).join('')}</div>
+ ${es.length?es.map(e=>{const nm=meNames(e,P);return nm?`<div class="li${ME===e.id?' editing':''}"><i class="dot" style="background:${dotBg(e,P)}"></i>${meWarn(e)?`<span style="cursor:pointer" data-a="mwarn:${e.id}:${k}"><b>${esc(nm)}</b> ${esc(e.n)}<button type="button" class="wi-btn" data-a="mwarn:${e.id}:${k}" aria-label="겹치는 일정 확인">${WARN_SVG}</button>${e.ta!=null?` <small class="mut">${hm(e.ta)}~${hm(e.tb)}</small>`:''}${isMulti(e)?` <small class="mut">${md(e.date)}~${md(e.end)}</small>`:''}</span>`:`<span><b>${esc(nm)}</b> ${esc(e.n)}${e.ta!=null?` <small class="mut">${hm(e.ta)}~${hm(e.tb)}</small>`:''}${isMulti(e)?` <small class="mut">${md(e.date)}~${md(e.end)}</small>`:''}</span>`}${e._sc?'<small class="mut">학교/학원</small>':(SY&&SY.ro?'':`<span class="li-acts"><button data-a="medit:${e.id}:${k}">수정</button><button class="del" data-a="mdel:${e.id}:${k}">삭제</button></span>`)}</div>`:''}).join(''):(crRows(k)?'':'<p class="mut">등록된 일정이 없습니다.</p>')}${crRows(k)}
+ ${SY&&SY.ro?'<div class="row end"><button class="btn pri" data-a="close">닫기</button></div>':`<label>${ME?'일정 수정':'일정 추가'} <em>여러 명 동시 선택 가능</em></label><div class="row">${P.map(p=>chip('mw:'+p.id+':'+k,WS.includes(p.id),p.n,p.c)).join('')}</div>
  <label>기간 <em>여러 날이면 끝 날짜를 바꾸세요</em></label><div class="row"><input type="date" id="ds" value="${pf.ds||k}"> ~ <input type="date" id="de" value="${pf.de||k}"></div>
  <label>시간 <em>병원·행사처럼 시간이 있을 때만 켜세요 (하루 일정만)</em></label><div class="row"><button class="chip ${pf.t?'on':''}" id="mtc" data-a="mtt:">시간 지정</button></div><div class="row" id="tmr" style="margin-top:8px;display:${pf.t?'flex':'none'}"><input type="time" step="300" id="mta" value="${tv(pf.ta!=null?pf.ta:540)}"> ~ <input type="time" step="300" id="mtb" value="${tv(pf.tb!=null?pf.tb:600)}"></div>
  <label>내용 <em id="cnt">${(pf.n||'').length}/12자</em></label><input type="text" id="mn" maxlength="12" value="${esc(pf.n||'')}" placeholder="예: 병원 진료, 학부모 상담" oninput="cnt.textContent=this.value.length+'/12자'">
- <p id="er"></p><div class="row end"><button class="btn" data-a="close">닫기</button><button class="btn pri" data-a="madd:${k}">추가</button></div>`}</div>`;$sh.classList.add('open')}
+ <p id="er"></p><div class="row end">${ME?`<button class="btn" data-a="mcancel:${k}">수정 취소</button>`:'<button class="btn" data-a="close">닫기</button>'}<button class="btn pri" data-a="madd:${k}">${ME?'저장':'추가'}</button></div>`}</div>`;$sh.classList.add('open')}
 
 /* 설정 */
 function st(){if(SY&&SY.ro)return`<div class="body"><div class="pg"><h3 style="margin-top:0">보기 전용</h3><p class="mut">보기 전용으로 연결되어 있어 일정과 설정을 수정할 수 없습니다.</p>${shareHTML()}<p class="pf"><a href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침</a> · <a href="mailto:dongeulee@naver.com?subject=%5B%ED%94%8C%EB%9E%9C%ED%82%A4%EC%A6%88%5D%20%EA%B4%91%EA%B3%A0%C2%B7%EC%A0%9C%ED%9C%B4%20%EB%AC%B8%EC%9D%98">광고·제휴 문의</a></p></div></div>`;
@@ -524,8 +567,11 @@ const A={
  evedit:id=>A.ev(id),
  fonce:v=>{F.once=v==='1';if(F.once){F.dt=F.dt||dk(new Date());F.m='both'}evForm()},
  mtt:()=>{MT=!MT;const c=document.getElementById('mtc'),r=document.getElementById('tmr');if(c)c.classList.toggle('on',MT);if(r)r.style.display=MT?'flex':'none'},
- mfgo:()=>{if(!MP)return;const k=MP.k;S.me.push(MP.o);MP=null;save();dayForm(k);render()},
+ mfgo:()=>{if(!MP)return;const k=MP.k;if(ME){S.me=S.me.map(x=>x.id===ME?MP.o:x);ME=null}else{S.me.push(MP.o)}MP=null;save();dayForm(k);render()},
  mfedit:()=>{if(!MP)return;const{k,pf}=MP;MP=null;dayForm(k,pf)},
+ mwarn:(id,k)=>{const e=S.me.find(x=>x.id===id);if(!e)return;const cf=mConf(e);if(!cf.length){dayForm(k);return}mWarnSheet(cf,e,k)},
+ mwarnx:(id,k)=>{const e=S.me.find(x=>x.id===id);if(e){e.nw=1;save()}dayForm(k);render()},
+ mwarnback:k=>{dayForm(k)},
  fkid:v=>{F.k=+v;if(!F.id&&!F._mt&&S.mo!==false)F.m=modeOf(+v);evForm()},
  ftype:v=>{if(F.t==='school'&&F.n==='학교')F.n='';F.t=v;if(v==='school'&&!F.n)F.n='학교';evForm()},
  fday:v=>{v=+v;F.d=F.d.includes(v)?F.d.filter(x=>x!==v):[...F.d,v];evForm()},
@@ -588,15 +634,19 @@ const A={
  bklater:()=>{bkSet({snooze:Date.now()+7*864e5});A.close()},
  bknow:()=>{doExport();A.close();info('백업 파일(.json)을 저장했습니다. 다운로드 폴더 또는 파일 앱에서 확인하세요.','백업 완료');if(tab==='s')render()},
  imp:()=>document.getElementById('imp').click(),
- close:()=>$sh.classList.remove('open'),
- day:k=>dayForm(k),mw:(v,k)=>{if(WS.includes(v)){if(WS.length>1)WS=WS.filter(x=>x!==v)}else{WS=[...WS,v]}dayForm(k)},
+ close:()=>{ME=null;$sh.classList.remove('open')},
+ day:k=>{ME=null;dayForm(k)},
+ medit:(id,k)=>{const e=S.me.find(x=>x.id===id);if(!e)return;ME=id;WS=[...meWs(e)];dayForm(k,{ds:e.date,de:e.end||e.date,t:e.ta!=null,ta:e.ta,tb:e.tb,n:e.n})},
+ mcancel:k=>{ME=null;dayForm(k)},
+ mw:(v,k)=>{const g=i=>document.getElementById(i),pf={ds:g('ds')?g('ds').value:k,de:g('de')?g('de').value:k,t:MT,ta:g('mta')?tm(g('mta').value):540,tb:g('mtb')?tm(g('mtb').value):600,n:g('mn')?g('mn').value:''};if(WS.includes(v)){if(WS.length>1)WS=WS.filter(x=>x!==v)}else{WS=[...WS,v]}dayForm(k,pf)},
  madd:k=>{const g=i=>document.getElementById(i),n=g('mn').value.trim(),ds=g('ds').value||k,de=g('de').value||ds,er=m=>g('er').textContent=m;
   if(!n)return er('내용을 입력해 주세요.');if(de<ds)return er('끝 날짜가 시작 날짜보다 빠릅니다.');if((new Date(de)-new Date(ds))/864e5>365)return er('기간은 1년 이내로 입력해 주세요.');
   if(MT&&de>ds)return er('시간은 하루 일정에만 지정할 수 있어요. 끝 날짜를 시작 날짜와 같게 해 주세요.');
-  const o={id:uid(),w:WS.length>1?[...WS]:WS[0],date:ds,n};if(de>ds)o.end=de;
+  const o={id:ME||uid(),w:WS.length>1?[...WS]:WS[0],date:ds,n};if(de>ds)o.end=de;
   if(MT){const ta=tm(g('mta').value),tb=tm(g('mtb').value);if(tb<=ta)return er('종료 시간이 시작 시간보다 늦어야 합니다.');o.ta=ta;o.tb=tb;const cf=mConf(o);if(cf.length){MP={o,k,pf:{n,ds,de,t:true,ta,tb}};return mConfSheet(cf,o)}}
-  S.me.push(o);save();dayForm(k);render()},
- mdel:(id,k)=>{const e=S.me.find(x=>x.id===id),go=()=>{S.me=S.me.filter(x=>x.id!==id);save();dayForm(k);render()};if(e&&isMulti(e))ask('"'+e.n+'" ('+md(e.date)+'~'+md(e.end)+') 일정을 기간 전체에서 삭제할까요?',go);else go()},
+  else{const cf=mConf(o);if(cf.length){MP={o,k,pf:{n,ds,de,t:false}};return mConfSheet(cf,o)}}
+  if(ME){S.me=S.me.map(x=>x.id===ME?o:x);ME=null}else{S.me.push(o)}save();dayForm(k);render()},
+ mdel:(id,k)=>{const e=S.me.find(x=>x.id===id),go=()=>{if(ME===id)ME=null;S.me=S.me.filter(x=>x.id!==id);save();dayForm(k);render()};if(e&&isMulti(e))ask('"'+e.n+'" ('+md(e.date)+'~'+md(e.end)+') 일정을 기간 전체에서 삭제할까요?',go);else go()},
  kn:v=>{const n=S.kids.length+ +v;if(n<1||n>5)return;if(v<0)return A.kdel(String(n));S.kids.push({n:'자녀'+n,c:PAL[n-1]});save();render()},
  kdel:i=>{i=+i;if(S.kids.length<=1)return;ask(kn(i)+' 자녀를 삭제할까요? 이 자녀의 주간·월간 일정도 모두 삭제됩니다.',()=>{S.kids.splice(i,1);if(S.md)S.md.splice(i,1);S.sc=SC().filter(c=>c.k!==i).map(c=>({...c,k:c.k>i?c.k-1:c.k}));S.ac=AC().filter(a=>a.k!==i).map(a=>({...a,k:a.k>i?a.k-1:a.k}));S.ev=S.ev.filter(e=>e.k!==i).map(e=>({...e,k:e.k>i?e.k-1:e.k}));S.ex=EX().filter(x=>x.ty==='x'?x.k!==i:S.ev.some(e=>e.id===x.e)).map(x=>x.ty==='x'&&x.k>i?{...x,k:x.k-1}:x);S.me=S.me.map(e=>{const ws=meWs(e).filter(x=>x!==String(i)).map(x=>x!=='p'&&+x>i?String(+x-1):x);if(!ws.length)return null;return{...e,w:ws.length>1?ws:ws[0]}}).filter(Boolean);WS=['p'];fk='all';mp='all';W='p';save();render()})},
  yes:()=>{A.close();const f=CB;CB=null;f&&f()},
